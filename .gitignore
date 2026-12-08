@@ -47,3 +47,8 @@ app.*.map.json
 # Kunci rahasia Firebase (service account) - JANGAN di-upload
 *firebase-adminsdk*.json
 *service-account*.json
+
+# Kunci rilis Android Play Store - JANGAN pernah di-upload ke Git
+*.jks
+*.keystore
+android/key.properties

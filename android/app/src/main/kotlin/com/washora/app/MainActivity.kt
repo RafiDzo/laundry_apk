@@ -1,4 +1,4 @@
-package com.example.laundry_apk
+package com.washora.app
 
 import io.flutter.embedding.android.FlutterActivity
 

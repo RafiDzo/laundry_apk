@@ -1,5 +1,6 @@
 import 'dart:async';
 import '../utils/tap_guard.dart';
+import '../widgets/delete_account_dialog.dart';
 import '../widgets/quick_snackbar.dart';
 import 'dart:math' as math;
 
@@ -307,6 +308,134 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
         (route) => false,
       );
     }
+  }
+
+  void _showAccountOptionsSheet() {
+    final email = _authService.currentUser?.email ?? '';
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFCBD5E1),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Pengaturan Akun Mitra',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 16.5,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF0F172A),
+                ),
+              ),
+              if (email.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  email,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 12.5,
+                    color: const Color(0xFF64748B),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                leading: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFF1F5F9),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.logout_rounded,
+                    color: Color(0xFF334155),
+                    size: 19,
+                  ),
+                ),
+                title: Text(
+                  'Keluar dari Akun',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF0F172A),
+                  ),
+                ),
+                subtitle: Text(
+                  'Akhiri sesi login di perangkat ini',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 11.5,
+                    color: const Color(0xFF64748B),
+                  ),
+                ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _handleLogout();
+                },
+              ),
+              const Divider(height: 8, color: Color(0xFFF1F5F9)),
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                leading: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFFEF2F2),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.delete_forever_outlined,
+                    color: Color(0xFFDC2626),
+                    size: 19,
+                  ),
+                ),
+                title: Text(
+                  'Hapus Akun Permanen',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFFDC2626),
+                  ),
+                ),
+                subtitle: Text(
+                  'Hapus akun Mitra, outlet, dan seluruh data terkait',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 11.5,
+                    color: const Color(0xFF64748B),
+                  ),
+                ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  showDeleteAccountDialog(context, isOwner: true);
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   /// Ubah 08xx / +628xx menjadi 628xx untuk tautan wa.me
@@ -1854,6 +1983,25 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                 style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
               ),
             ),
+            const SizedBox(height: 12),
+            Center(
+              child: TextButton.icon(
+                onPressed: () => showDeleteAccountDialog(context, isOwner: true),
+                icon: const Icon(
+                  Icons.delete_forever_outlined,
+                  size: 16,
+                  color: Color(0xFFDC2626),
+                ),
+                label: Text(
+                  'Hapus Akun Mitra',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFFDC2626),
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -2341,6 +2489,12 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                 icon: Icons.tune_rounded,
                 color: _menuViolet,
                 onTap: () => _showShopSettingsModal(initialTab: 0),
+              ),
+              _buildMenuItem(
+                title: 'Akun',
+                icon: Icons.manage_accounts_outlined,
+                color: _menuViolet,
+                onTap: _showAccountOptionsSheet,
               ),
             ],
           ),

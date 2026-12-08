@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kebijakan Privasi — Washora</title>
+  <link rel="icon" type="image/png" href="washora-logo.png" />
+  <style>
+    :root {
+      --brand: #2464BC;
+      --surface: #F8FAFC;
+      --ink: #0F172A;
+      --muted: #475569;
+      --subtle: #64748B;
+      --border: #E2E8F0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--surface);
+      color: var(--ink);
+      line-height: 1.7;
+      padding: 32px 16px 64px;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 36px 32px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar img { width: 34px; height: 34px; object-fit: contain; }
+    .topbar span { font-size: 18px; font-weight: 800; letter-spacing: -0.4px; }
+    .topbar a {
+      margin-left: auto;
+      font-size: 13px;
+      color: var(--brand);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 6px; }
+    .meta { font-size: 13.5px; color: var(--subtle); margin-bottom: 24px; }
+    h2 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-top: 26px;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+    p, li { font-size: 14.5px; color: var(--muted); }
+    p { margin-bottom: 10px; }
+    ul { padding-left: 20px; margin-bottom: 12px; }
+    li { margin-bottom: 6px; }
+    .box {
+      background: #F1F6FD;
+      border: 1px solid #D6E4FA;
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin: 18px 0;
+    }
+    .box strong { color: var(--brand); }
+    a { color: var(--brand); font-weight: 600; }
+    @media (max-width: 560px) {
+      .container { padding: 24px 20px; }
+      h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <article class="container">
+    <header class="topbar">
+      <img src="washora-logo.png" alt="Washora" />
+      <span>Washora</span>
+      <a href="delete-account.html">Hapus Akun &rarr;</a>
+    </header>
+
+    <h1>Kebijakan Privasi (Privacy Policy)</h1>
+    <p class="meta">Berlaku sejak: 9 Desember 2026 &bull; Aplikasi: <strong>Washora</strong> (<code>com.washora.app</code>)</p>
+
+    <p>
+      Kebijakan Privasi ini menjelaskan bagaimana aplikasi <strong>Washora</strong> mengumpulkan, menggunakan, menyimpan, dan melindungi informasi pribadi Anda saat menggunakan layanan pemesanan laundry (sebagai <strong>Pengguna</strong>) maupun pengelolaan outlet laundry (sebagai <strong>Mitra</strong>).
+    </p>
+
+    <h2>1. Data yang Kami Kumpulkan</h2>
+    <ul>
+      <li><strong>Informasi Akun &amp; Profil:</strong> Nama lengkap, alamat email, peran akun (Pengguna atau Mitra), foto profil (opsional), dan kredensial autentikasi (termasuk saat masuk menggunakan Google Sign-In).</li>
+      <li><strong>Alamat &amp; Lokasi:</strong> Alamat penjemputan/pengantaran dan koordinat peta yang Anda pilih secara manual untuk menghitung jarak serta mengarahkan layanan antar-jemput outlet laundry.</li>
+      <li><strong>Data Transaksi &amp; Komunikasi:</strong> Detail pesanan laundry, catatan cucian, metode pembayaran yang dipilih, riwayat ulasan/rating, pesan chat antara Pengguna dan Mitra, serta bukti klaim kerusakan jika diajukan.</li>
+      <li><strong>Foto &amp; Akses Kamera:</strong> Akses kamera digunakan untuk memindai kode QRIS saat pembayaran/pengaturan dan mengambil foto profil, foto outlet, atau foto bukti cucian. Akses galeri hanya digunakan ketika Anda memilih gambar untuk diunggah.</li>
+      <li><strong>Token Perangkat (Notifikasi Push):</strong> Token Firebase Cloud Messaging (FCM) disimpan sementara selama Anda login untuk mengirimkan pemberitahuan status pesanan dan pesan chat.</li>
+    </ul>
+
+    <h2>2. Bagaimana Kami Menggunakan Data Anda</h2>
+    <ul>
+      <li>Menyediakan layanan pemesanan, pelacakan status cucian, pencetakan struk, dan komunikasi antara Pengguna dan Mitra outlet.</li>
+      <li>Mengirimkan notifikasi pembaruan pesanan, konfirmasi pembayaran, atau tanggapan klaim.</li>
+      <li>Menjaga keamanan akun, mencegah penyalahgunaan, serta meningkatkan keandalan aplikasi.</li>
+    </ul>
+
+    <h2>3. Penyimpanan &amp; Layanan Pihak Ketiga</h2>
+    <p>
+      Seluruh transmisi data antara aplikasi Washora dan server dilindungi dengan enkripsi <strong>HTTPS/TLS</strong>. Kami menggunakan layanan infrastruktur pihak ketiga yang tepercaya untuk mengoperasikan fitur aplikasi:
+    </p>
+    <ul>
+      <li><strong>Supabase:</strong> Autentikasi akun, penyimpanan database pesanan/profil, dan penyimpanan file foto.</li>
+      <li><strong>Google Firebase (FCM) &amp; Google Sign-In:</strong> Pengiriman notifikasi push dan opsi masuk menggunakan akun Google.</li>
+      <li><strong>OpenStreetMap / Nominatim:</strong> Tampilan peta dan pencarian alamat outlet/pelanggan.</li>
+    </ul>
+    <p>Kami <strong>tidak menjual</strong> atau menyewakan data pribadi Anda kepada pihak ketiga untuk keperluan periklanan.</p>
+
+    <h2>4. Retensi &amp; Penghapusan Akun</h2>
+    <p>
+      Data akun disimpan selama akun Anda aktif. Anda berhak menghapus akun dan seluruh data terkait secara permanen kapan saja melalui menu <strong>Hapus Akun</strong> di dalam aplikasi Washora, atau melalui halaman permintaan penghapusan akun kami.
+    </p>
+    <div class="box">
+      <strong>Ingin menghapus akun &amp; data Anda?</strong><br />
+      Lihat panduan lengkapnya di halaman <a href="delete-account.html">Penghapusan Akun Washora</a>.
+    </div>
+
+    <h2>5. Privasi Anak-Anak</h2>
+    <p>
+      Layanan Washora tidak ditujukan untuk anak-anak di bawah usia 13 tahun, dan kami tidak secara sengaja mengumpulkan informasi pribadi dari anak di bawah 13 tahun.
+    </p>
+
+    <h2>6. Perubahan Kebijakan Privasi</h2>
+    <p>
+      Kami dapat memperbarui Kebijakan Privasi ini sewaktu-waktu apabila terdapat penambahan fitur atau penyesuaian regulasi. Tanggal pembaruan terakhir akan selalu dicantumkan di bagian atas halaman ini.
+    </p>
+
+    <h2>7. Hubungi Kami (Contact Us)</h2>
+    <p>
+      Jika Anda memiliki pertanyaan terkait privasi atau pengelolaan data di aplikasi Washora, silakan hubungi pengembang melalui email:
+      <a href="mailto:lenonparama@gmail.com">lenonparama@gmail.com</a>.
+    </p>
+  </article>
+</body>
+</html>

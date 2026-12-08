@@ -1,5 +1,6 @@
 import '../widgets/membership_card.dart';
 import 'dart:convert';
+import '../widgets/delete_account_dialog.dart';
 import '../widgets/quick_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -740,6 +741,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _showToast('Customer Care Washora: 0812-9999-0000');
             },
           ),
+          const Divider(
+            height: 1,
+            indent: 56,
+            endIndent: 16,
+            color: Color(0xFFF1F5F9),
+          ),
+          _buildQuietRow(
+            icon: Icons.delete_forever_outlined,
+            title: 'Hapus Akun',
+            subtitle: 'Hapus akun dan seluruh data secara permanen',
+            isDestructive: true,
+            onTap: () => showDeleteAccountDialog(context, isOwner: false),
+          ),
         ],
       ),
     );
@@ -750,7 +764,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
     required String title,
     required String subtitle,
     required VoidCallback onTap,
+    bool isDestructive = false,
   }) {
+    final iconBg = isDestructive
+        ? const Color(0xFFFEF2F2)
+        : const Color(0xFFEFF6FF);
+    final iconColor = isDestructive
+        ? const Color(0xFFDC2626)
+        : const Color(0xFF0077E6);
+    final titleColor = isDestructive
+        ? const Color(0xFFDC2626)
+        : const Color(0xFF0F172A);
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(18),
@@ -761,10 +786,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF),
+                color: iconBg,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: const Color(0xFF0077E6), size: 18),
+              child: Icon(icon, color: iconColor, size: 18),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -774,7 +799,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Text(
                     title,
                     style: GoogleFonts.plusJakartaSans(
-                      color: const Color(0xFF0F172A),
+                      color: titleColor,
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                     ),

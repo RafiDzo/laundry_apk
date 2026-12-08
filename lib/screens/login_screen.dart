@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import '../widgets/washora_logo.dart';
-import '../widgets/quick_snackbar.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/auth_service.dart';
-import 'signup_screen.dart';
+import '../widgets/quick_snackbar.dart';
+import '../widgets/washora_logo.dart';
 import 'forgot_password_screen.dart';
-import 'location_screen.dart';
 import 'home_screen.dart';
+import 'location_screen.dart';
 import 'owner_dashboard_screen.dart';
 import 'role_selection_screen.dart';
+import 'signup_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   final String role;
@@ -20,19 +20,19 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  static const Color _brandBlue = Color(0xFF2464BC);
+  static const Color _surface = Color(0xFFF8FAFC);
+  static const Color _ink = Color(0xFF0F172A);
+  static const Color _muted = Color(0xFF64748B);
+  static const Color _subtle = Color(0xFF94A3B8);
+  static const Color _border = Color(0xFFE2E8F0);
+
   final AuthService _authService = AuthService();
   bool _obscurePassword = true;
   bool _isLoading = false;
   bool _rememberMe = false;
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-
-  // Colors based on Tailwind config
-  final primaryColor = const Color(0xFF00B4D8);
-  final secondaryColor = const Color(0xFF90E0EF);
-  final boneWhite = const Color(0xFFF8F9FA);
-  final darkNavy = const Color(0xFF2B2D42);
-  final brandDark = const Color(0xFF0077B6);
 
   @override
   void initState() {
@@ -69,7 +69,7 @@ class _LoginScreenState extends State<LoginScreen> {
         SnackBar(
           content: Text(
             'Email dan password harus diisi!',
-            style: GoogleFonts.inter(),
+            style: GoogleFonts.plusJakartaSans(),
           ),
           backgroundColor: const Color(0xFFDC2626),
         ),
@@ -117,7 +117,10 @@ class _LoginScreenState extends State<LoginScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showQuickSnackBar(
           SnackBar(
-            content: Text(e.toString(), style: GoogleFonts.inter()),
+            content: Text(
+              e.toString(),
+              style: GoogleFonts.plusJakartaSans(),
+            ),
             backgroundColor: const Color(0xFFDC2626),
           ),
         );
@@ -154,281 +157,279 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _buildScaffold() {
+    final isOwner = widget.role == 'owner';
+
     return Scaffold(
-      backgroundColor: boneWhite,
-      body: Stack(
-        children: [
-          // bg-shape-1
-          Positioned(
-            top: -100,
-            right: -100,
-            child: Container(
-              width: 300,
-              height: 300,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    primaryColor.withValues(alpha: 0.05),
-                    Colors.transparent,
-                  ],
-                  stops: const [0.0, 0.7],
-                ),
-              ),
-            ),
-          ),
-          // bg-shape-2
-          Positioned(
-            bottom: -50,
-            left: -80,
-            child: Container(
-              width: 250,
-              height: 250,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    primaryColor.withValues(alpha: 0.03),
-                    Colors.transparent,
-                  ],
-                  stops: const [0.0, 0.7],
-                ),
-              ),
-            ),
-          ),
+      backgroundColor: _surface,
+      body: SafeArea(
+        child: CustomScrollView(
+          physics: const ClampingScrollPhysics(),
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Bar atas: tombol kembali
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: IconButton(
+                        tooltip: 'Kembali ke pilihan peran',
+                        onPressed: _backToRoleSelection,
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          side: const BorderSide(color: _border),
+                        ),
+                        icon: const Icon(
+                          Icons.arrow_back_rounded,
+                          size: 20,
+                          color: _ink,
+                        ),
+                      ),
+                    ),
 
-          SafeArea(
-            child: CustomScrollView(
-              physics: const ClampingScrollPhysics(),
-              slivers: [
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 32),
-                    child: Column(
+                    const SizedBox(height: 20),
+
+                    // Logo & Branding
+                    Column(
                       children: [
-                        const SizedBox(height: 48), // mt-12
-                        // Logo & Branding
-                        Column(
-                          children: [
-                            // Logo Box
-                            Container(
-                              width: 96, // w-24
-                              height: 96, // h-24
-                              margin: const EdgeInsets.only(bottom: 16), // mb-4
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(24),
-                                border: Border.all(
-                                  color: primaryColor.withValues(alpha: 0.1),
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: primaryColor.withValues(
-                                      alpha: 0.2,
-                                    ), // shadow-glow
-                                    blurRadius: 20,
-                                  ),
-                                ],
-                              ),
-                              child: Center(
-                                child: const WashoraLogo(size: 60),
-                              ),
+                        Container(
+                          width: 84,
+                          height: 84,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(
+                              color: _border,
+                              width: 1.2,
                             ),
-                            Text(
-                              'WASHORA',
-                              style: GoogleFonts.quicksand(
-                                fontSize: 30, // text-3xl
-                                fontWeight: FontWeight.bold,
-                                color: primaryColor,
-                                letterSpacing: 0.9,
+                            boxShadow: [
+                              BoxShadow(
+                                color: _ink.withValues(alpha: 0.05),
+                                blurRadius: 18,
+                                offset: const Offset(0, 8),
                               ),
-                            ),
-                            const SizedBox(height: 4), // mt-1
-                            Text(
-                              'Welcome back!',
-                              style: GoogleFonts.inter(
-                                fontSize: 14, // text-sm
-                                fontWeight: FontWeight.w500,
-                                color: darkNavy.withValues(alpha: 0.6),
+                              BoxShadow(
+                                color: _brandBlue.withValues(alpha: 0.07),
+                                blurRadius: 12,
+                                offset: const Offset(0, 3),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
+                          child: const Center(
+                            child: WashoraLogo(size: 54),
+                          ),
                         ),
-
-                        const SizedBox(height: 40), // mb-10 equivalent
-                        // Input fields
-                        _buildInputField(
-                          controller: _emailController,
-                          icon: Icons.mail_outline,
-                          hintText: 'Email address',
-                          keyboardType: TextInputType.emailAddress,
-                        ),
-
-                        const SizedBox(height: 20),
-
-                        _buildPasswordField(),
-
-                        const SizedBox(height: 12),
-
-                        // Forgot Password & Remember Me
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              children: [
-                                SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: Checkbox(
-                                    value: _rememberMe,
-                                    onChanged: (v) => setState(
-                                      () => _rememberMe = v ?? false,
-                                    ),
-                                    activeColor: primaryColor,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                    side: BorderSide(
-                                      color: darkNavy.withValues(alpha: 0.3),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  'Remember me',
-                                  style: GoogleFonts.inter(
-                                    fontSize: 13,
-                                    color: darkNavy.withValues(alpha: 0.6),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            GestureDetector(
-                              onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => ForgotPasswordScreen(
-                                    initialEmail: _emailController.text.trim(),
-                                  ),
-                                ),
-                              ),
-                              child: Text(
-                                'Lupa Password?',
-                                style: GoogleFonts.inter(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: primaryColor,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-
-                        const SizedBox(height: 24),
-
-                        // Login Button
-                        _buildLoginButton(),
-
                         const SizedBox(height: 16),
-
-                        // Divider
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Divider(
-                                color: darkNavy.withValues(alpha: 0.1),
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                              ),
-                              child: Text(
-                                'or',
-                                style: GoogleFonts.inter(
-                                  color: darkNavy.withValues(alpha: 0.4),
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              child: Divider(
-                                color: darkNavy.withValues(alpha: 0.1),
-                              ),
-                            ),
-                          ],
+                        Text(
+                          'Washora',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w800,
+                            color: _ink,
+                            letterSpacing: -0.6,
+                            height: 1.15,
+                          ),
                         ),
+                        const SizedBox(height: 6),
+                        Text(
+                          isOwner
+                              ? 'Masuk ke akun Mitra Laundry Anda'
+                              : 'Selamat datang kembali, silakan masuk',
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w500,
+                            color: _muted,
+                          ),
+                        ),
+                      ],
+                    ),
 
-                        const SizedBox(height: 16),
+                    const SizedBox(height: 36),
 
-                        // Google Sign In
-                        _buildGoogleSignInButton(),
+                    // Input fields
+                    _buildInputField(
+                      controller: _emailController,
+                      icon: Icons.mail_outline_rounded,
+                      hintText: 'Alamat email',
+                      keyboardType: TextInputType.emailAddress,
+                    ),
 
-                        const Expanded(child: SizedBox(height: 32)),
+                    const SizedBox(height: 14),
 
-                        // Sign up link
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 24),
+                    _buildPasswordField(),
+
+                    const SizedBox(height: 14),
+
+                    // Remember Me & Forgot Password
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        GestureDetector(
+                          onTap: () =>
+                              setState(() => _rememberMe = !_rememberMe),
+                          behavior: HitTestBehavior.opaque,
                           child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text(
-                                "Don't have an account? ",
-                                style: GoogleFonts.inter(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                  color: darkNavy.withValues(alpha: 0.6),
+                              SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: Checkbox(
+                                  value: _rememberMe,
+                                  onChanged: (v) => setState(
+                                    () => _rememberMe = v ?? false,
+                                  ),
+                                  activeColor: _brandBlue,
+                                  checkColor: Colors.white,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(5),
+                                  ),
+                                  side: const BorderSide(
+                                    color: Color(0xFFCBD5E1),
+                                    width: 1.5,
+                                  ),
                                 ),
                               ),
-                              GestureDetector(
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          SignUpScreen(role: widget.role),
-                                    ),
-                                  );
-                                },
-                                child: Text(
-                                  'Sign Up',
-                                  style: GoogleFonts.inter(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold,
-                                    color: primaryColor,
-                                  ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Ingat saya',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w500,
+                                  color: _muted,
                                 ),
                               ),
                             ],
                           ),
                         ),
+                        GestureDetector(
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ForgotPasswordScreen(
+                                initialEmail: _emailController.text.trim(),
+                              ),
+                            ),
+                          ),
+                          child: Text(
+                            'Lupa Password?',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: _brandBlue,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
-                  ),
-                ),
-              ],
-            ),
-          ),
 
-          // Tombol kembali ke pilihan peran (Pengguna / Mitra)
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.only(left: 12, top: 8),
-              child: Material(
-                color: Colors.white,
-                shape: const CircleBorder(),
-                elevation: 0,
-                child: IconButton(
-                  tooltip: 'Kembali ke pilihan peran',
-                  icon: Icon(Icons.arrow_back_rounded, color: darkNavy),
-                  onPressed: _backToRoleSelection,
+                    const SizedBox(height: 24),
+
+                    // Primary Login Button
+                    _buildLoginButton(),
+
+                    const SizedBox(height: 18),
+
+                    // Divider
+                    Row(
+                      children: [
+                        const Expanded(child: Divider(color: _border)),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          child: Text(
+                            'atau',
+                            style: GoogleFonts.plusJakartaSans(
+                              color: _subtle,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        const Expanded(child: Divider(color: _border)),
+                      ],
+                    ),
+
+                    const SizedBox(height: 18),
+
+                    // Google Sign In
+                    _buildGoogleSignInButton(),
+
+                    const Spacer(),
+                    const SizedBox(height: 24),
+
+                    // Sign up link
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'Belum punya akun? ',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w500,
+                            color: _muted,
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    SignUpScreen(role: widget.role),
+                              ),
+                            );
+                          },
+                          child: Text(
+                            'Daftar',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: _brandBlue,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
+    );
+  }
+
+  InputDecoration _inputDecoration({
+    required String hintText,
+    required IconData prefixIcon,
+    Widget? suffixIcon,
+  }) {
+    final baseBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: _border, width: 1.2),
+    );
+    return InputDecoration(
+      hintText: hintText,
+      hintStyle: GoogleFonts.plusJakartaSans(
+        color: _subtle,
+        fontSize: 14.5,
+        fontWeight: FontWeight.w400,
+      ),
+      filled: true,
+      fillColor: Colors.white,
+      prefixIcon: Icon(prefixIcon, color: _subtle, size: 20),
+      suffixIcon: suffixIcon,
+      border: baseBorder,
+      enabledBorder: baseBorder,
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: _brandBlue, width: 1.6),
+      ),
+      contentPadding: const EdgeInsets.symmetric(vertical: 17, horizontal: 16),
     );
   }
 
@@ -438,89 +439,40 @@ class _LoginScreenState extends State<LoginScreen> {
     required String hintText,
     TextInputType? keyboardType,
   }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16), // rounded-2xl
-        border: Border.all(color: const Color(0xFFF1F5F9)), // slate-100
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05), // shadow-input
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
+    return TextField(
+      controller: controller,
+      keyboardType: keyboardType,
+      style: GoogleFonts.plusJakartaSans(
+        color: _ink,
+        fontSize: 14.5,
+        fontWeight: FontWeight.w500,
       ),
-      child: TextField(
-        controller: controller,
-        keyboardType: keyboardType,
-        style: GoogleFonts.inter(color: darkNavy, fontSize: 15),
-        decoration: InputDecoration(
-          hintText: hintText,
-          hintStyle: GoogleFonts.inter(
-            color: darkNavy.withValues(alpha: 0.3),
-            fontSize: 15,
-          ),
-          prefixIcon: Icon(
-            icon,
-            color: darkNavy.withValues(alpha: 0.3),
-            size: 22,
-          ),
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(
-            vertical: 20,
-            horizontal: 16,
-          ), // py-4
-        ),
-      ),
+      decoration: _inputDecoration(hintText: hintText, prefixIcon: icon),
     );
   }
 
   Widget _buildPasswordField() {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFF1F5F9)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
+    return TextField(
+      controller: _passwordController,
+      obscureText: _obscurePassword,
+      style: GoogleFonts.plusJakartaSans(
+        color: _ink,
+        fontSize: 14.5,
+        fontWeight: FontWeight.w500,
       ),
-      child: TextField(
-        controller: _passwordController,
-        obscureText: _obscurePassword,
-        style: GoogleFonts.inter(color: darkNavy, fontSize: 15),
-        decoration: InputDecoration(
-          hintText: 'Password',
-          hintStyle: GoogleFonts.inter(
-            color: darkNavy.withValues(alpha: 0.3),
-            fontSize: 15,
-          ),
-          prefixIcon: Icon(
-            Icons.lock_outline,
-            color: darkNavy.withValues(alpha: 0.3),
-            size: 22,
-          ),
-          suffixIcon: GestureDetector(
-            onTap: () {
-              setState(() => _obscurePassword = !_obscurePassword);
-            },
-            child: Icon(
-              _obscurePassword
-                  ? Icons.visibility_off_outlined
-                  : Icons.visibility_outlined,
-              color: darkNavy.withValues(alpha: 0.3),
-              size: 20,
-            ),
-          ),
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(
-            vertical: 20,
-            horizontal: 16,
+      decoration: _inputDecoration(
+        hintText: 'Password',
+        prefixIcon: Icons.lock_outline_rounded,
+        suffixIcon: IconButton(
+          onPressed: () {
+            setState(() => _obscurePassword = !_obscurePassword);
+          },
+          icon: Icon(
+            _obscurePassword
+                ? Icons.visibility_off_outlined
+                : Icons.visibility_outlined,
+            color: _subtle,
+            size: 20,
           ),
         ),
       ),
@@ -530,56 +482,35 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget _buildLoginButton() {
     return SizedBox(
       width: double.infinity,
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          gradient: LinearGradient(
-            colors: [primaryColor, brandDark],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          border: Border.all(color: primaryColor.withValues(alpha: 0.1)),
-          boxShadow: [
-            BoxShadow(
-              color: primaryColor.withValues(alpha: 0.3), // shadow-button-glow
-              blurRadius: 15,
-            ),
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.1),
-              blurRadius: 6,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: _isLoading ? null : _handleLogin,
+      height: 54,
+      child: FilledButton(
+        onPressed: _isLoading ? null : _handleLogin,
+        style: FilledButton.styleFrom(
+          backgroundColor: _brandBlue,
+          disabledBackgroundColor: _brandBlue.withValues(alpha: 0.6),
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 18),
-              child: Center(
-                child: _isLoading
-                    ? const SizedBox(
-                        height: 24,
-                        width: 24,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2.5,
-                        ),
-                      )
-                    : Text(
-                        'Login',
-                        style: GoogleFonts.quicksand(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-              ),
-            ),
           ),
         ),
+        child: _isLoading
+            ? const SizedBox(
+                height: 22,
+                width: 22,
+                child: CircularProgressIndicator(
+                  color: Colors.white,
+                  strokeWidth: 2.4,
+                ),
+              )
+            : Text(
+                'Masuk',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.1,
+                ),
+              ),
       ),
     );
   }
@@ -587,101 +518,79 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget _buildGoogleSignInButton() {
     return SizedBox(
       width: double.infinity,
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          color: Colors.white,
-          border: Border.all(color: darkNavy.withValues(alpha: 0.1), width: 1),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.03),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: _isLoading
-                ? null
-                : () async {
-                    setState(() => _isLoading = true);
-                    try {
-                      await _authService.signInWithGoogle(
-                        defaultRole: widget.role,
-                      );
-                      if (!mounted) return;
-                      if (widget.role == 'owner') {
-                        Navigator.pushAndRemoveUntil(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const OwnerDashboardScreen(),
-                          ),
-                          (route) => false,
-                        );
-                      } else {
-                        Navigator.pushAndRemoveUntil(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const LocationScreen(),
-                          ),
-                          (route) => false,
-                        );
-                      }
-                    } catch (e) {
-                      if (mounted) {
-                        ScaffoldMessenger.of(context).showQuickSnackBar(
-                          SnackBar(
-                            content: Text(
-                              e.toString(),
-                              style: GoogleFonts.inter(),
-                            ),
-                            backgroundColor: const Color(0xFFDC2626),
-                          ),
-                        );
-                      }
-                    } finally {
-                      if (mounted) setState(() => _isLoading = false);
-                    }
-                  },
-            borderRadius: BorderRadius.circular(16),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: const Center(
-                      child: Text(
-                        'G',
-                        style: TextStyle(
-                          color: Color(0xFF4285F4),
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
+      height: 52,
+      child: OutlinedButton(
+        onPressed: _isLoading
+            ? null
+            : () async {
+                setState(() => _isLoading = true);
+                try {
+                  await _authService.signInWithGoogle(
+                    defaultRole: widget.role,
+                  );
+                  if (!mounted) return;
+                  if (widget.role == 'owner') {
+                    Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const OwnerDashboardScreen(),
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    'Login with Google',
-                    style: GoogleFonts.inter(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: darkNavy,
-                    ),
-                  ),
-                ],
+                      (route) => false,
+                    );
+                  } else {
+                    Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const LocationScreen(),
+                      ),
+                      (route) => false,
+                    );
+                  }
+                } catch (e) {
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showQuickSnackBar(
+                      SnackBar(
+                        content: Text(
+                          e.toString(),
+                          style: GoogleFonts.plusJakartaSans(),
+                        ),
+                        backgroundColor: const Color(0xFFDC2626),
+                      ),
+                    );
+                  }
+                } finally {
+                  if (mounted) setState(() => _isLoading = false);
+                }
+              },
+        style: OutlinedButton.styleFrom(
+          backgroundColor: Colors.white,
+          foregroundColor: _ink,
+          side: const BorderSide(color: _border, width: 1.2),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text(
+              'G',
+              style: TextStyle(
+                color: Color(0xFF4285F4),
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
               ),
             ),
-          ),
+            const SizedBox(width: 10),
+            Text(
+              'Masuk dengan Google',
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w600,
+                color: _ink,
+              ),
+            ),
+          ],
         ),
       ),
     );

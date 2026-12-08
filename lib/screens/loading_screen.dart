@@ -1,10 +1,10 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
-import '../widgets/washora_logo.dart';
-import 'dart:ui';
 import 'package:google_fonts/google_fonts.dart';
-import 'role_selection_screen.dart';
-import 'forgot_password_screen.dart';
 import '../services/auth_service.dart';
+import '../widgets/washora_logo.dart';
+import 'forgot_password_screen.dart';
+import 'role_selection_screen.dart';
 
 class LoadingScreen extends StatefulWidget {
   const LoadingScreen({super.key});
@@ -15,288 +15,350 @@ class LoadingScreen extends StatefulWidget {
 
 class _LoadingScreenState extends State<LoadingScreen>
     with TickerProviderStateMixin {
-  late final List<AnimationController> _bubbleControllers;
-  late final List<Animation<double>> _bubbleScaleAnimations;
-  late final List<Animation<double>> _bubbleOpacityAnimations;
+  static const Color _brandBlue = Color(0xFF2464BC);
+  static const Color _ink = Color(0xFF0F172A);
+  static const Color _muted = Color(0xFF64748B);
+  static const Color _subtle = Color(0xFF94A3B8);
+
+  late final AnimationController _introController;
+  late final AnimationController _rippleController;
+  late final AnimationController _progressController;
+
+  late final Animation<double> _logoScale;
+  late final Animation<double> _logoFade;
+  late final Animation<double> _textFade;
+  late final Animation<Offset> _textSlide;
+  late final Animation<double> _progress;
+
+  Timer? _navTimer;
 
   @override
   void initState() {
     super.initState();
-    _bubbleControllers = List.generate(4, (index) {
-      return AnimationController(
-        vsync: this,
-        duration: const Duration(milliseconds: 1500),
-      );
-    });
 
-    _bubbleScaleAnimations = _bubbleControllers.map((controller) {
-      return Tween<double>(
-        begin: 0.8,
-        end: 1.2,
-      ).animate(CurvedAnimation(parent: controller, curve: Curves.easeInOut));
-    }).toList();
+    _introController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    );
 
-    _bubbleOpacityAnimations = _bubbleControllers.map((controller) {
-      return Tween<double>(
-        begin: 0.3,
-        end: 1.0,
-      ).animate(CurvedAnimation(parent: controller, curve: Curves.easeInOut));
-    }).toList();
+    _logoScale = Tween<double>(begin: 0.86, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _introController,
+        curve: const Interval(0.0, 0.65, curve: Curves.easeOutBack),
+      ),
+    );
+    _logoFade = CurvedAnimation(
+      parent: _introController,
+      curve: const Interval(0.0, 0.45, curve: Curves.easeOut),
+    );
 
-    // Start bubble animations with staggered delays
-    for (int i = 0; i < _bubbleControllers.length; i++) {
-      Future.delayed(Duration(milliseconds: i * 300), () {
-        if (mounted) {
-          _bubbleControllers[i].repeat(reverse: true);
-        }
-      });
-    }
+    _textFade = CurvedAnimation(
+      parent: _introController,
+      curve: const Interval(0.32, 0.88, curve: Curves.easeOutCubic),
+    );
+    _textSlide = Tween<Offset>(
+      begin: const Offset(0, 0.16),
+      end: Offset.zero,
+    ).animate(
+      CurvedAnimation(
+        parent: _introController,
+        curve: const Interval(0.32, 0.88, curve: Curves.easeOutCubic),
+      ),
+    );
 
-    // Navigate to next screen after 3 seconds
-    Future.delayed(const Duration(seconds: 3), () {
-      if (mounted) {
-        PasswordRecovery.appReady = true;
-        final recovery = PasswordRecovery.pending;
-        PasswordRecovery.pending = false;
-        Navigator.of(context).pushReplacement(
-          PageRouteBuilder(
-            pageBuilder: (context, animation, secondaryAnimation) => recovery
-                ? const ForgotPasswordScreen(fromRecoveryLink: true)
-                : const RoleSelectionScreen(),
-            transitionsBuilder:
-                (context, animation, secondaryAnimation, child) {
-                  return FadeTransition(opacity: animation, child: child);
-                },
-            transitionDuration: const Duration(milliseconds: 800),
-          ),
-        );
-      }
-    });
+    _rippleController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2400),
+    )..repeat();
+
+    _progressController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2550),
+    );
+    _progress = TweenSequence<double>([
+      TweenSequenceItem(
+        tween: Tween(begin: 0.0, end: 0.42)
+            .chain(CurveTween(curve: Curves.easeOutCubic)),
+        weight: 35,
+      ),
+      TweenSequenceItem(
+        tween: Tween(begin: 0.42, end: 0.78)
+            .chain(CurveTween(curve: Curves.easeInOut)),
+        weight: 35,
+      ),
+      TweenSequenceItem(
+        tween: Tween(begin: 0.78, end: 1.0)
+            .chain(CurveTween(curve: Curves.easeOutCubic)),
+        weight: 30,
+      ),
+    ]).animate(_progressController);
+
+    _introController.forward();
+    _progressController.forward();
+
+    _navTimer = Timer(const Duration(milliseconds: 2800), _navigateNext);
+  }
+
+  void _navigateNext() {
+    if (!mounted) return;
+    PasswordRecovery.appReady = true;
+    final recovery = PasswordRecovery.pending;
+    PasswordRecovery.pending = false;
+
+    Navigator.of(context).pushReplacement(
+      PageRouteBuilder(
+        pageBuilder: (context, animation, secondaryAnimation) => recovery
+            ? const ForgotPasswordScreen(fromRecoveryLink: true)
+            : const RoleSelectionScreen(),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          return FadeTransition(
+            opacity: CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeOut,
+            ),
+            child: child,
+          );
+        },
+        transitionDuration: const Duration(milliseconds: 480),
+      ),
+    );
   }
 
   @override
   void dispose() {
-    for (final controller in _bubbleControllers) {
-      controller.dispose();
-    }
+    _navTimer?.cancel();
+    _introController.dispose();
+    _rippleController.dispose();
+    _progressController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final primaryColor = const Color(0xFF00B4D8);
-    // Force light mode (white) background
-    final bgColor = const Color(0xFFF8F9FA);
-
     return Scaffold(
-      backgroundColor: bgColor,
-      body: Stack(
-        children: [
-          // The background ambient blur
-          // <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-[#00B4D8] opacity-5 blur-[100px] rounded-full pointer-events-none"></div>
-          Positioned.fill(
-            child: Center(
-              child: Container(
-                width: 320, // w-80
-                height: 320, // h-80
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: primaryColor.withValues(alpha: 0.05),
-                  boxShadow: [
-                    BoxShadow(
-                      color: primaryColor.withValues(alpha: 0.05),
-                      blurRadius: 100,
-                      spreadRadius: 20,
-                    ),
-                  ],
-                ),
-              ),
-            ),
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFFF1F6FD),
+              Color(0xFFF8FAFC),
+              Color(0xFFFFFFFF),
+            ],
+            stops: [0.0, 0.48, 1.0],
           ),
-
-          // Main vertical container
-          // <div class="relative z-10 h-full flex flex-col items-center justify-center px-10 pb-20">
-          SafeArea(
-            child: Container(
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
+            child: SizedBox(
               width: double.infinity,
-              padding: const EdgeInsets.only(left: 40, right: 40, bottom: 80),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  // Orb container
-                  // <div class="relative mb-12">
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 48), // mb-12
-                    child: _buildGlowOrb(primaryColor, bgColor),
-                  ),
+                  const Spacer(flex: 4),
 
-                  // Text container
-                  // <div class="text-center mb-20">
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 80), // mb-20
-                    child: Column(
-                      children: [
-                        // <h1 class="text-4xl font-brand font-bold tracking-wide text-primary mb-3 text-glow">
-                        Text(
-                          'WASHORA',
-                          style: GoogleFonts.quicksand(
-                            fontSize: 36, // text-4xl
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.9, // tracking-wide
-                            color: primaryColor,
-                            shadows: [
-                              Shadow(
-                                // text-glow
-                                color: primaryColor.withValues(alpha: 0.2),
-                                blurRadius: 10,
+                  // Center logo with harmonious concentric squircle ripples
+                  FadeTransition(
+                    opacity: _logoFade,
+                    child: ScaleTransition(
+                      scale: _logoScale,
+                      child: SizedBox(
+                        width: 176,
+                        height: 176,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            AnimatedBuilder(
+                              animation: _rippleController,
+                              builder: (context, _) {
+                                return CustomPaint(
+                                  size: const Size(176, 176),
+                                  painter: _SquircleRipplePainter(
+                                    progress: _rippleController.value,
+                                    color: _brandBlue,
+                                    baseSize: 104,
+                                    baseRadius: 28,
+                                  ),
+                                );
+                              },
+                            ),
+                            Container(
+                              width: 104,
+                              height: 104,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(28),
+                                border: Border.all(
+                                  color: const Color(0xFFE2E8F0),
+                                  width: 1.2,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: _ink.withValues(alpha: 0.05),
+                                    blurRadius: 22,
+                                    offset: const Offset(0, 10),
+                                  ),
+                                  BoxShadow(
+                                    color: _brandBlue.withValues(alpha: 0.09),
+                                    blurRadius: 14,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
+                              child: const Center(
+                                child: WashoraLogo(size: 66),
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 12), // mb-3
-                        // <p class="text-slate-600 dark:text-slate-300 text-center text-sm font-medium leading-relaxed font-brand">
-                        Text(
-                          'Bersih & Wangi Sekali Sentuh',
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.quicksand(
-                            fontSize: 14, // text-sm
-                            fontWeight: FontWeight.w500, // font-medium
-                            height: 1.625, // leading-relaxed
-                            color: const Color(0xFF475569),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
 
-                  // Loading Indicators Container
-                  // <div class="w-full relative px-2 flex flex-col items-center justify-center gap-4">
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8), // px-2
-                    child: Column(
-                      children: [
-                        // <div class="flex items-center gap-4 h-8">
-                        SizedBox(
-                          height: 32, // h-8
-                          child: _buildBubbleLoading(primaryColor),
-                        ),
-                        const SizedBox(height: 16), // gap-4 equivalent
-                        // <div class="text-primary/80 dark:text-primary text-xs font-semibold tracking-wider uppercase mt-2">
-                        Padding(
-                          padding: const EdgeInsets.only(top: 8), // mt-2
-                          child: Text(
-                            'MEMUAT...',
-                            style: GoogleFonts.inter(
-                              fontSize: 12, // text-xs
-                              fontWeight: FontWeight.w600, // font-semibold
-                              letterSpacing: 0.6, // tracking-wider
-                              color: primaryColor.withValues(alpha: 0.8),
+                  const SizedBox(height: 8),
+
+                  // Brand wordmark & tagline
+                  FadeTransition(
+                    opacity: _textFade,
+                    child: SlideTransition(
+                      position: _textSlide,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Washora',
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w800,
+                              color: _ink,
+                              letterSpacing: -0.7,
+                              height: 1.15,
                             ),
                           ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'Bersih & Wangi Sekali Sentuh',
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w500,
+                              color: _muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const Spacer(flex: 5),
+
+                  // Sleek rounded bottom progress indicator
+                  FadeTransition(
+                    opacity: _textFade,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 164,
+                          height: 4.5,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE2E8F0),
+                            borderRadius: BorderRadius.circular(99),
+                          ),
+                          alignment: Alignment.centerLeft,
+                          child: AnimatedBuilder(
+                            animation: _progress,
+                            builder: (context, _) {
+                              return FractionallySizedBox(
+                                widthFactor: _progress.value.clamp(0.0, 1.0),
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: _brandBlue,
+                                    borderRadius: BorderRadius.circular(99),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Menyiapkan aplikasi...',
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: _subtle,
+                          ),
                         ),
                       ],
                     ),
                   ),
+
+                  const SizedBox(height: 10),
                 ],
               ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildGlowOrb(Color primaryColor, Color bgColor) {
-    return Container(
-      width: 176, // w-44
-      height: 176, // h-44
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        // glowing orb radial gradient & tailwind borders
-        border: Border.all(
-          color: primaryColor.withValues(alpha: 0.2),
-          width: 1,
-        ),
-        boxShadow: [
-          // shadow
-          BoxShadow(
-            color: primaryColor.withValues(alpha: 0.1),
-            blurRadius: 40,
-            spreadRadius: 10,
-          ),
-          // inset shadow
-          BoxShadow(
-            color: primaryColor.withValues(alpha: 0.05),
-            blurRadius: 20,
-            spreadRadius: 0,
-            blurStyle: BlurStyle.inner,
-          ),
-        ],
-      ),
-      // To properly render backdrop blur, clip it and nest BackdropFilter
-      child: ClipOval(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(
-            sigmaX: 4.0,
-            sigmaY: 4.0,
-          ), // backdrop-blur-sm
-          child: Container(
-            decoration: BoxDecoration(
-              // radial gradient as requested in HTML glow-orb class
-              gradient: RadialGradient(
-                colors: [primaryColor.withValues(alpha: 0.1), bgColor],
-                stops: const [0.0, 0.7],
-              ),
-            ),
-            child: Align(
-              alignment: Alignment.center,
-              child: Transform.translate(
-                offset: const Offset(0, 4), // translate-y-1 = 4px down
-                child: const WashoraLogo(size: 120),
-              ),
-            ),
-          ),
         ),
       ),
     );
   }
+}
 
-  Widget _buildBubbleLoading(Color primaryColor) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: List.generate(4, (index) {
-        return AnimatedBuilder(
-          animation: _bubbleControllers[index],
-          builder: (context, child) {
-            return Container(
-              margin: EdgeInsets.only(
-                right: index < 3 ? 16 : 0,
-              ), // gap-4 (16px) spacing
-              child: Transform.scale(
-                scale: _bubbleScaleAnimations[index].value,
-                child: Opacity(
-                  opacity: _bubbleOpacityAnimations[index].value,
-                  child: Container(
-                    width: 16, // w-4
-                    height: 16, // h-4
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: primaryColor,
-                      boxShadow: [
-                        BoxShadow(
-                          color: primaryColor.withValues(alpha: 0.4),
-                          blurRadius: 10,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            );
-          },
-        );
-      }),
-    );
+/// Dua garis riak berbentuk squircle yang selaras dengan kartu logo.
+class _SquircleRipplePainter extends CustomPainter {
+  final double progress;
+  final Color color;
+  final double baseSize;
+  final double baseRadius;
+
+  const _SquircleRipplePainter({
+    required this.progress,
+    required this.color,
+    required this.baseSize,
+    required this.baseRadius,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final maxGrow = (size.width - baseSize) * 0.92;
+
+    for (final offset in [0.0, 0.5]) {
+      final t = (progress + offset) % 1.0;
+      final eased = Curves.easeOutCubic.transform(t);
+      final currentSize = baseSize + maxGrow * eased;
+      final currentRadius = baseRadius + (maxGrow * 0.32) * eased;
+      final alpha = (1.0 - eased) * 0.18;
+
+      if (alpha <= 0.005) continue;
+
+      final rect = Rect.fromCenter(
+        center: center,
+        width: currentSize,
+        height: currentSize,
+      );
+      final rrect = RRect.fromRectAndRadius(
+        rect,
+        Radius.circular(currentRadius),
+      );
+
+      final paint = Paint()
+        ..color = color.withValues(alpha: alpha)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.3;
+
+      canvas.drawRRect(rrect, paint);
+    }
   }
+
+  @override
+  bool shouldRepaint(covariant _SquircleRipplePainter oldDelegate) =>
+      oldDelegate.progress != progress || oldDelegate.color != color;
 }

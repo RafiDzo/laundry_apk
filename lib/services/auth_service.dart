@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../supabase_config.dart';
 import 'notification_service.dart';
@@ -282,6 +283,83 @@ class AuthService {
       }
     }
     await updatePassword(newPassword);
+  }
+
+  // ================= HAPUS AKUN =================
+
+  /// Apakah akun aktif memakai login email & password.
+  bool get hasPasswordProvider {
+    final user = _auth.auth.currentUser;
+    if (user == null) return false;
+    final providers = user.appMetadata['providers'];
+    if (providers is List) {
+      return providers.any((p) => p.toString() == 'email');
+    }
+    return user.appMetadata['provider'] == 'email';
+  }
+
+  /// Menghapus akun yang sedang login secara permanen beserta seluruh data terkait
+  /// melalui RPC `washora_delete_my_account` di Supabase (memenuhi kebijakan Play Store).
+  Future<void> deleteAccount({String? password}) async {
+    final user = _auth.auth.currentUser;
+    if (user == null) {
+      throw 'Sesi login tidak ditemukan. Silakan masuk kembali.';
+    }
+
+    // Re-autentikasi dengan kata sandi untuk akun email/password
+    if (hasPasswordProvider) {
+      final email = user.email;
+      if (password == null || password.isEmpty) {
+        throw 'Masukkan kata sandi Anda untuk konfirmasi penghapusan akun.';
+      }
+      if (email != null && email.isNotEmpty) {
+        try {
+          await _auth.auth.signInWithPassword(
+            email: email,
+            password: password,
+          );
+        } on AuthException {
+          throw 'Kata sandi yang Anda masukkan tidak sesuai.';
+        } catch (e) {
+          throw 'Gagal memverifikasi kata sandi: $e';
+        }
+      }
+    }
+
+    // Cabut token push notification sebelum akun dihapus
+    try {
+      await NotificationService().unregisterUserToken();
+    } catch (_) {}
+
+    // Hapus akun & data melalui RPC SECURITY DEFINER di Supabase
+    try {
+      await _auth.rpc('washora_delete_my_account');
+    } on PostgrestException catch (e) {
+      debugPrint('deleteAccount RPC error: ${e.code} ${e.message}');
+      final msg = e.message.toLowerCase();
+      if (e.code == 'PGRST202' ||
+          e.code == '42883' ||
+          msg.contains('could not find the function') ||
+          msg.contains('does not exist')) {
+        throw 'Fungsi hapus akun belum diaktifkan di Supabase. '
+            'Jalankan file supabase_hapus_akun.sql di Supabase SQL Editor terlebih dahulu.';
+      }
+      throw 'Gagal menghapus akun: ${e.message}';
+    } catch (e) {
+      if (e is String) rethrow;
+      throw 'Gagal menghapus akun. Periksa koneksi internet lalu coba lagi.';
+    }
+
+    // Bersihkan seluruh data sesi & kredensial lokal
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('saved_email');
+      await prefs.remove('saved_password');
+      await prefs.remove('pref_user_name');
+      await prefs.remove('pref_avatar_url');
+    } catch (_) {}
+
+    await signOut();
   }
 
   // ================= SIGN OUT =================
