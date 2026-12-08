@@ -10,6 +10,11 @@ set(BINARY_NAME "laundry_apk")
 # versions of CMake.
 cmake_policy(VERSION 3.14...3.25)
 
+# The Firebase C++ SDK (pulled in by firebase_core) still declares
+# cmake_minimum_required(VERSION 3.1), which CMake 4.x rejects. Let it
+# configure with 3.5 policies instead.
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+
 # Define build configuration option.
 get_property(IS_MULTICONFIG GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
 if(IS_MULTICONFIG)
