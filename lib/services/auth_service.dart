@@ -1,4 +1,6 @@
-import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
+import 'package:flutter/foundation.dart'
+    show kIsWeb, debugPrint, defaultTargetPlatform, TargetPlatform;
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -171,42 +173,87 @@ class AuthService {
 
   // ================= GOOGLE OAUTH =================
 
-  /// Sign in dengan Google
+  /// Login Google native (Android/iOS) → ID token → sesi Supabase.
+  /// [defaultRole] dipakai untuk akun baru; akun lama harus cocok dengan perannya.
   Future<void> signInWithGoogle({String defaultRole = 'customer'}) async {
+    if (kIsWeb ||
+        (defaultTargetPlatform != TargetPlatform.android &&
+            defaultTargetPlatform != TargetPlatform.iOS)) {
+      throw 'Login Google hanya tersedia di aplikasi Android. Gunakan email & password.';
+    }
+    if (!SupabaseConfig.isGoogleConfigured) {
+      throw 'Login Google belum diaktifkan. Gunakan email & password.';
+    }
+
+    final googleSignIn = GoogleSignIn(
+      serverClientId: SupabaseConfig.googleServerClientId,
+    );
     try {
-      final GoogleSignIn googleSignIn = GoogleSignIn(
-        serverClientId: SupabaseConfig.googleServerClientId,
-      );
+      // Selalu tampilkan pemilih akun, jangan langsung pakai akun terakhir
+      await googleSignIn.signOut();
       final googleUser = await googleSignIn.signIn();
       if (googleUser == null) throw 'Login Google dibatalkan.';
 
       final googleAuth = await googleUser.authentication;
-      if (googleAuth.idToken == null) throw 'Token Google tidak valid.';
+      final idToken = googleAuth.idToken;
+      if (idToken == null) throw 'Token Google tidak valid. Coba lagi.';
 
       final response = await _auth.auth.signInWithIdToken(
         provider: OAuthProvider.google,
-        idToken: googleAuth.idToken!,
+        idToken: idToken,
         accessToken: googleAuth.accessToken,
       );
+      final user = response.user;
+      if (user == null) throw 'Login Google gagal. Coba lagi.';
 
-      if (response.user != null) {
-        // Cek apakah sudah ada profil, kalau belum buat baru
-        final existing = await _supabaseService.getUserProfile(
-          response.user!.id,
+      var profile = await _supabaseService.getUserProfile(user.id);
+      if (profile == null) {
+        await _supabaseService.createUser(
+          uid: user.id,
+          name: googleUser.displayName ?? googleUser.email.split('@').first,
+          email: googleUser.email,
+          role: defaultRole,
         );
-        if (existing == null) {
-          await _supabaseService.createUser(
-            uid: response.user!.id,
-            name: googleUser.displayName ?? googleUser.email,
-            email: googleUser.email,
-            role: defaultRole,
-          );
-        }
+        profile = await _supabaseService.getUserProfile(user.id);
       }
+
+      // Sama seperti login email: akun pelanggan tidak boleh masuk sebagai mitra, dan sebaliknya
+      if (profile != null && profile.role != defaultRole) {
+        await _auth.auth.signOut();
+        await googleSignIn.signOut();
+        final roleText = profile.role == 'owner' ? 'Mitra Laundry' : 'Pengguna Biasa';
+        final expectedText = defaultRole == 'owner' ? 'Mitra Laundry' : 'Pengguna Biasa';
+        throw 'Akun ini terdaftar sebagai $roleText.\nTidak bisa masuk sebagai $expectedText.';
+      }
+
+      try {
+        await NotificationService().registerUserToken(profile?.role ?? defaultRole);
+      } catch (_) {}
     } on AuthException catch (e) {
+      debugPrint('signInWithGoogle AuthException: ${e.statusCode} ${e.message}');
+      final msg = e.message.toLowerCase();
+      if (msg.contains('provider is not enabled') || msg.contains('unsupported provider')) {
+        throw 'Login Google belum diaktifkan di server. Gunakan email & password.';
+      }
+      if (msg.contains('audience') || msg.contains('id token')) {
+        throw 'Konfigurasi Login Google tidak cocok (Client ID). Hubungi admin.';
+      }
       throw _getCustomErrorMessage(e.message);
+    } on PlatformException catch (e) {
+      debugPrint('signInWithGoogle PlatformException: ${e.code} ${e.message}');
+      final detail = '${e.code} ${e.message}';
+      // ApiException 10 = DEVELOPER_ERROR: package/SHA-1 belum didaftarkan di OAuth client Android
+      if (detail.contains('ApiException: 10')) {
+        throw 'Login Google belum dikonfigurasi untuk versi aplikasi ini. Hubungi admin.';
+      }
+      if (e.code == GoogleSignIn.kNetworkError || detail.contains('ApiException: 7')) {
+        throw 'Periksa koneksi internet Anda.';
+      }
+      if (detail.contains('ApiException: 12501')) throw 'Login Google dibatalkan.';
+      throw 'Login Google gagal. Coba lagi.';
     } catch (e) {
       if (e is String) rethrow;
+      debugPrint('signInWithGoogle error: $e');
       throw 'Terjadi kesalahan Google Sign-In.';
     }
   }

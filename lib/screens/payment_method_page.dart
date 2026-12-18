@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../widgets/washora_logo.dart';
 import '../widgets/quick_snackbar.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'order_tracking_page.dart';
@@ -40,7 +39,7 @@ class PaymentMethodPage extends StatefulWidget {
 }
 
 class _PaymentMethodPageState extends State<PaymentMethodPage> {
-  String _selectedMethod = 'dana';
+  String _selectedMethod = 'qris';
   bool _isProcessing = false;
 
   // ── Promo outlet ──
@@ -155,79 +154,28 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
   }
 
   // ── Payment method data ──
+  // Tidak ada payment gateway: uang dibayar langsung ke outlet. E-wallet & virtual
+  // account sengaja tidak ditampilkan sampai ada integrasi sungguhan.
   static const List<_PaymentCategory> _categories = [
     _PaymentCategory(
       title: 'QRIS (Semua E-Wallet & Bank)',
       methods: [
         _PaymentMethod(
           id: 'qris',
-          name: 'QRIS Nasional',
-          subtitle: 'Scan cepat via BCA, Mandiri, BRI, DANA, GoPay, OVO, ShopeePay',
+          name: 'QRIS Outlet',
+          subtitle: 'Scan pakai m-Banking atau e-wallet apa pun (DANA, GoPay, OVO, BCA, dll.)',
           icon: Icons.qr_code_scanner_rounded,
-          badge: 'Instan Bebas Admin',
-        ),
-      ],
-    ),
-    _PaymentCategory(
-      title: 'E-Wallet Instan',
-      methods: [
-        _PaymentMethod(
-          id: 'dana',
-          name: 'DANA',
-          subtitle: '0812-3456-7890 • Terhubung',
-          icon: Icons.account_balance_wallet_rounded,
           badge: 'Rekomendasi',
         ),
-        _PaymentMethod(
-          id: 'gopay',
-          name: 'GoPay',
-          subtitle: 'Saldo mencukupi',
-          icon: Icons.wallet_rounded,
-        ),
-        _PaymentMethod(
-          id: 'ovo',
-          name: 'OVO',
-          subtitle: 'Bebas biaya admin',
-          icon: Icons.payments_rounded,
-        ),
-        _PaymentMethod(
-          id: 'shopeepay',
-          name: 'ShopeePay',
-          subtitle: 'Koin cashback s.d. 10%',
-          icon: Icons.shopping_bag_rounded,
-        ),
       ],
     ),
     _PaymentCategory(
-      title: 'Virtual Account Bank',
-      methods: [
-        _PaymentMethod(
-          id: 'bca',
-          name: 'Bank BCA',
-          subtitle: 'Virtual Account otomatis',
-          icon: Icons.account_balance_rounded,
-        ),
-        _PaymentMethod(
-          id: 'mandiri',
-          name: 'Bank Mandiri',
-          subtitle: 'Mandiri Livin Virtual Account',
-          icon: Icons.account_balance_rounded,
-        ),
-        _PaymentMethod(
-          id: 'bri',
-          name: 'Bank BRI',
-          subtitle: 'BRIVA verifikasi instan',
-          icon: Icons.account_balance_rounded,
-        ),
-      ],
-    ),
-    _PaymentCategory(
-      title: 'Tunai di Tempat',
+      title: 'Tunai',
       methods: [
         _PaymentMethod(
           id: 'cod',
-          name: 'Cash on Delivery (COD)',
-          subtitle: 'Bayar tunai ke kurir saat pakaian diantar',
+          name: 'Bayar Tunai',
+          subtitle: 'Bayar tunai ke kurir saat diantar atau ke kasir outlet',
           icon: Icons.money_rounded,
         ),
       ],
@@ -837,85 +785,20 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: const Color(0xFFBFDBFE)),
                   ),
-                  child: Column(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFDC2626),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              'QRIS',
-                              style: GoogleFonts.plusJakartaSans(
-                                color: Colors.white,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 1.2,
-                              ),
-                            ),
+                      const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFF0077E6)),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Setelah pesanan dibuat, kode QRIS milik outlet dengan nominal otomatis '
+                          'muncul di halaman lacak pesanan. Dana masuk langsung ke outlet.',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11.5,
+                            height: 1.4,
+                            color: const Color(0xFF475569),
                           ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'PEMBAYARAN RESMI BERLISENSI BI',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              color: const Color(0xFF0F172A),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Container(
-                        width: 160,
-                        height: 160,
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFCBD5E1), width: 1.5),
-                        ),
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            const Icon(
-                              Icons.qr_code_2_rounded,
-                              size: 144,
-                              color: Color(0xFF0F172A),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.all(3),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                shape: BoxShape.circle,
-                                border: Border.all(color: const Color(0xFF0077E6), width: 1.5),
-                              ),
-                              child: const WashoraLogo(size: 18),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'NMID: ID102003928192801',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFF475569),
-                          letterSpacing: 0.4,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        'Buka m-Banking atau E-Wallet apa saja lalu scan kode QR di atas.',
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 11,
-                          color: const Color(0xFF64748B),
                         ),
                       ),
                     ],
