@@ -191,11 +191,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                           subtitle:
                               'Pesan laundry antar-jemput dan pantau cucianmu dengan praktis.',
                           selected: isCustomer,
-                          illustrationBg: const Color(0xFFEBF3FF),
-                          illustration: const CustomPaint(
-                            size: Size(56, 56),
-                            painter: _FoldedLaundryPainter(),
-                          ),
+                          icon: Icons.checkroom_rounded,
                           onTap: () =>
                               setState(() => _selectedRole = 'customer'),
                         ),
@@ -208,11 +204,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                           subtitle:
                               'Kelola pesanan masuk, layanan outlet, dan catatan omzet harian.',
                           selected: !isCustomer,
-                          illustrationBg: const Color(0xFFFFF3E8),
-                          illustration: const CustomPaint(
-                            size: Size(56, 56),
-                            painter: _LaundryStorefrontPainter(),
-                          ),
+                          icon: Icons.storefront_outlined,
                           onTap: () => setState(() => _selectedRole = 'owner'),
                         ),
 
@@ -308,16 +300,14 @@ class _RoleOptionCard extends StatefulWidget {
   final String title;
   final String subtitle;
   final bool selected;
-  final Color illustrationBg;
-  final Widget illustration;
+  final IconData icon;
   final VoidCallback onTap;
 
   const _RoleOptionCard({
     required this.title,
     required this.subtitle,
     required this.selected,
-    required this.illustrationBg,
-    required this.illustration,
+    required this.icon,
     required this.onTap,
   });
 
@@ -379,16 +369,22 @@ class _RoleOptionCardState extends State<_RoleOptionCard> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // Spot illustration tile
+                // Ikon peran: abu-abu saat tidak dipilih, biru brand saat dipilih
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
-                  width: 68,
-                  height: 68,
+                  width: 52,
+                  height: 52,
                   decoration: BoxDecoration(
-                    color: widget.illustrationBg,
-                    borderRadius: BorderRadius.circular(16),
+                    color: selected
+                        ? _brandBlue.withValues(alpha: 0.10)
+                        : const Color(0xFFF1F5F9),
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                  child: Center(child: widget.illustration),
+                  child: Icon(
+                    widget.icon,
+                    size: 26,
+                    color: selected ? _brandBlue : const Color(0xFF475569),
+                  ),
                 ),
 
                 const SizedBox(width: 16),
@@ -454,217 +450,4 @@ class _RoleOptionCardState extends State<_RoleOptionCard> {
       ),
     );
   }
-}
-
-/// Ilustrasi flat tumpukan pakaian terlipat rapi untuk peran Pengguna.
-class _FoldedLaundryPainter extends CustomPainter {
-  const _FoldedLaundryPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final sx = size.width / 56;
-    final sy = size.height / 56;
-    canvas.save();
-    canvas.scale(sx, sy);
-
-    // Subtle ground shadow
-    canvas.drawOval(
-      const Rect.fromLTWH(9, 44, 38, 5),
-      Paint()..color = const Color(0xFF2464BC).withValues(alpha: 0.12),
-    );
-
-    // Bottom folded layer (soft sky)
-    final bottomRect = RRect.fromRectAndRadius(
-      const Rect.fromLTWH(8, 34, 40, 11),
-      const Radius.circular(4.5),
-    );
-    canvas.drawRRect(bottomRect, Paint()..color = const Color(0xFF93C5FD));
-    canvas.drawRRect(
-      bottomRect,
-      Paint()
-        ..color = const Color(0xFF2464BC).withValues(alpha: 0.25)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2,
-    );
-
-    // Middle folded layer (crisp white)
-    final midRect = RRect.fromRectAndRadius(
-      const Rect.fromLTWH(10, 24, 36, 11),
-      const Radius.circular(4.5),
-    );
-    canvas.drawRRect(midRect, Paint()..color = Colors.white);
-    canvas.drawRRect(
-      midRect,
-      Paint()
-        ..color = const Color(0xFF93C5FD)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.3,
-    );
-    // Subtle fold crease on middle shirt
-    canvas.drawLine(
-      const Offset(16, 29.5),
-      const Offset(40, 29.5),
-      Paint()
-        ..color = const Color(0xFFE2E8F0)
-        ..strokeWidth = 1.4
-        ..strokeCap = StrokeCap.round,
-    );
-
-    // Top folded shirt (Washora Blue)
-    final topRect = RRect.fromRectAndRadius(
-      const Rect.fromLTWH(9, 13, 38, 12),
-      const Radius.circular(5),
-    );
-    canvas.drawRRect(topRect, Paint()..color = const Color(0xFF2464BC));
-
-    // Crisp folded collar on top shirt
-    final collarPath = Path()
-      ..moveTo(21, 13)
-      ..lineTo(28, 19.5)
-      ..lineTo(35, 13)
-      ..close();
-    canvas.drawPath(collarPath, Paint()..color = Colors.white);
-
-    // Left and right collar lapels
-    final lapelPaint = Paint()
-      ..color = const Color(0xFFDBEAFE)
-      ..style = PaintingStyle.fill;
-    final leftLapel = Path()
-      ..moveTo(21, 13)
-      ..lineTo(28, 19.5)
-      ..lineTo(23.5, 20.5)
-      ..close();
-    final rightLapel = Path()
-      ..moveTo(35, 13)
-      ..lineTo(28, 19.5)
-      ..lineTo(32.5, 20.5)
-      ..close();
-    canvas.drawPath(leftLapel, lapelPaint);
-    canvas.drawPath(rightLapel, lapelPaint);
-
-    // Small button dot
-    canvas.drawCircle(
-      const Offset(28, 22.3),
-      1.2,
-      Paint()..color = const Color(0xFF93C5FD),
-    );
-
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-/// Ilustrasi flat gerai laundry dengan kanopi garis hangat untuk peran Mitra.
-class _LaundryStorefrontPainter extends CustomPainter {
-  const _LaundryStorefrontPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final sx = size.width / 56;
-    final sy = size.height / 56;
-    canvas.save();
-    canvas.scale(sx, sy);
-
-    // Subtle warm ground shadow
-    canvas.drawOval(
-      const Rect.fromLTWH(8, 45, 40, 5),
-      Paint()..color = const Color(0xFFEA580C).withValues(alpha: 0.12),
-    );
-
-    // Building body
-    final bodyRect = RRect.fromRectAndCorners(
-      const Rect.fromLTWH(10, 21, 36, 25),
-      bottomLeft: const Radius.circular(4),
-      bottomRight: const Radius.circular(4),
-    );
-    canvas.drawRRect(bodyRect, Paint()..color = Colors.white);
-    canvas.drawRRect(
-      bodyRect,
-      Paint()
-        ..color = const Color(0xFFCBD5E1)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4,
-    );
-
-    // Display window with mini front-load drum inside
-    final windowRect = RRect.fromRectAndRadius(
-      const Rect.fromLTWH(14, 28, 14, 12),
-      const Radius.circular(3),
-    );
-    canvas.drawRRect(windowRect, Paint()..color = const Color(0xFFDBEAFE));
-    canvas.drawCircle(
-      const Offset(21, 34),
-      3.8,
-      Paint()
-        ..color = const Color(0xFF2464BC)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4,
-    );
-    // Water arc inside washer drum
-    canvas.drawArc(
-      Rect.fromCircle(center: const Offset(21, 34), radius: 2.6),
-      0.1,
-      2.94,
-      false,
-      Paint()..color = const Color(0xFF60A5FA),
-    );
-
-    // Shop door
-    final doorRect = RRect.fromRectAndCorners(
-      const Rect.fromLTWH(32, 30, 10, 16),
-      topLeft: const Radius.circular(3),
-      topRight: const Radius.circular(3),
-    );
-    canvas.drawRRect(doorRect, Paint()..color = const Color(0xFF2464BC));
-    canvas.drawCircle(
-      const Offset(34.6, 38.5),
-      1.1,
-      Paint()..color = const Color(0xFFFDE68A),
-    );
-
-    // Striped awning (5 neat alternating warm coral & cream panels)
-    const stripeCount = 5;
-    const awningLeft = 7.0;
-    const awningWidth = 42.0;
-    const stripeW = awningWidth / stripeCount;
-
-    for (int i = 0; i < stripeCount; i++) {
-      final isCoral = i.isEven;
-      final color = isCoral ? const Color(0xFFF97316) : const Color(0xFFFFEDD5);
-      final x = awningLeft + i * stripeW;
-
-      final panelPath = Path()
-        ..moveTo(x + (i == 0 ? 2 : 0), 11)
-        ..lineTo(x + stripeW - (i == stripeCount - 1 ? 2 : 0), 11)
-        ..lineTo(x + stripeW, 21)
-        ..lineTo(x, 21)
-        ..close();
-      canvas.drawPath(panelPath, Paint()..color = color);
-
-      // Scalloped bottom curve per stripe
-      canvas.drawArc(
-        Rect.fromLTWH(x, 17.5, stripeW, 7),
-        0,
-        3.14159,
-        true,
-        Paint()..color = color,
-      );
-    }
-
-    // Crisp top roof bar
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(8.5, 9.5, 39, 3),
-        const Radius.circular(1.5),
-      ),
-      Paint()..color = const Color(0xFFEA580C),
-    );
-
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
